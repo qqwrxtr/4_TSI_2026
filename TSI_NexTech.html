@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ISMS Console — Sistem de Management al Securității Informației (ISO/IEC 27001:2022)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0a0a0a; --paper:#ffffff; --txt:#0a0a0a; --txt2:#6b6b6b; --txt3:#9a9a9a;
+  --low:#d2d2d2; --med:#9c9c9c; --high:#5a5a5a; --crit:#0a0a0a;
+  --acc:#0a0a0a; --acc2:#0a0a0a; --amber:#0a0a0a;
+  --sans:'Archivo',-apple-system,BlinkMacSystemFont,sans-serif;
+  --mono:'Space Mono','Courier New',monospace;
+  --hair:#dcdcdc;
+}
+*{box-sizing:border-box;margin:0;padding:0;border-radius:0 !important}
+html,body{height:100%}
+body{
+  background-color:#ffffff;
+  background-image:radial-gradient(rgba(0,0,0,.17) 1.3px, transparent 1.3px);
+  background-size:16px 16px;
+  color:var(--txt); font-family:var(--sans); font-size:14px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--ink)}
+::-webkit-scrollbar-track{background:#eee}
+
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.side{background:var(--paper);border-right:2px solid var(--ink);padding:20px 14px;position:sticky;top:0;height:100vh;
+  display:flex;flex-direction:column;gap:3px;overflow-y:auto}
+.brand{display:flex;gap:11px;align-items:center;padding:2px 4px 16px;border-bottom:2px solid var(--ink);margin-bottom:10px}
+.logo{width:40px;height:40px;flex:0 0 auto;background:var(--ink);color:var(--paper);display:grid;place-items:center;
+  font-family:var(--mono);font-weight:700;font-size:15px;letter-spacing:-1px}
+.brand h1{font-family:var(--sans);font-size:16px;font-weight:800;letter-spacing:-.5px;line-height:1}
+.brand span{font-family:var(--mono);font-size:8.5px;color:var(--txt2);letter-spacing:2px;text-transform:uppercase}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;cursor:pointer;background:none;
+  border:none;border-left:3px solid transparent;color:var(--ink);padding:10px 12px;font-family:var(--mono);
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;transition:.1s}
+.nav button:hover{background:#f0f0f0}
+.nav button.on{background:var(--ink);color:var(--paper)}
+.nav button .ic{font-family:var(--sans);font-size:13px;width:16px;text-align:center}
+.nav .lbl{font-family:var(--mono);font-size:8.5px;letter-spacing:2px;text-transform:uppercase;color:var(--txt3);
+  padding:15px 12px 5px}
+.side-foot{margin-top:auto;padding-top:14px;border-top:2px solid var(--ink);display:flex;flex-direction:column;gap:7px}
+.side-foot .row{display:flex;gap:7px}
+
+.btn{cursor:pointer;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);padding:8px 14px;
+  font-family:var(--mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;transition:.1s;
+  display:inline-flex;align-items:center;gap:7px;justify-content:center}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.pri{background:var(--ink);color:var(--paper)}
+.btn.pri:hover{background:var(--paper);color:var(--ink)}
+.btn.sm{padding:5px 9px;font-size:10px;letter-spacing:.4px}
+.btn.danger:hover{background:var(--ink);color:var(--paper)}
+.btn.full{width:100%}
+
+.main{padding:34px 42px 80px;max-width:1180px}
+.view{display:none;animation:fade .3s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.head{margin-bottom:26px}
+.head .kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:var(--ink);
+  margin-bottom:11px;display:flex;align-items:center;gap:9px}
+.head .kicker::before{content:"";width:9px;height:9px;background:var(--ink);display:inline-block}
+.head h2{font-family:var(--sans);font-size:31px;font-weight:800;letter-spacing:-1.2px;line-height:1.03}
+.head p{color:var(--txt2);margin-top:10px;max-width:770px;font-size:13.5px}
+
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--paper);border:1.5px solid var(--ink);padding:18px}
+.card.pad{padding:22px}
+.stat{position:relative;padding-left:24px}
+.stat .bar{position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--ink)}
+.stat .v{font-family:var(--mono);font-size:40px;font-weight:700;line-height:.95;color:var(--ink);letter-spacing:-2px}
+.stat .k{font-family:var(--mono);text-transform:uppercase;font-size:9px;letter-spacing:1px;color:var(--txt2);margin-top:11px;font-weight:700}
+
+.sec-title{font-family:var(--mono);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.3px;
+  margin:30px 0 14px;display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:9px}
+.sec-title .tag{margin-left:auto;font-family:var(--mono);font-size:9px;color:var(--txt2);border:1px solid var(--ink);
+  padding:2px 7px;font-weight:400;letter-spacing:.5px}
+
+.tbl-wrap{border:1.5px solid var(--ink);background:var(--paper);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{background:var(--ink);color:var(--paper);text-align:left;padding:10px 13px;font-family:var(--mono);
+  font-size:9.5px;text-transform:uppercase;letter-spacing:1px;font-weight:700;white-space:nowrap}
+tbody td{padding:10px 13px;border-bottom:1px solid var(--hair);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#f4f4f4}
+.mono{font-family:var(--mono)}
+.muted{color:var(--txt2)}
+.id-chip{font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--ink);border:1px solid var(--ink);
+  padding:1px 6px;white-space:nowrap;display:inline-block}
+
+.badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9.5px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.5px;padding:3px 8px;border:1px solid var(--ink);background:var(--paper);
+  color:var(--ink);white-space:nowrap}
+.badge::before{content:"";width:8px;height:8px;display:inline-block;background:var(--ink)}
+.b-info::before{background:#0a0a0a}.b-soft::before{background:#5a5a5a}.b-hw::before{background:#9c9c9c}.b-net::before{background:#d2d2d2}
+.lvl{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-weight:700;font-size:10px;
+  text-transform:uppercase;letter-spacing:.5px;padding:3px 9px;border:1px solid var(--ink);background:var(--paper);color:var(--ink)}
+.lvl::before{content:"";width:9px;height:9px;display:inline-block}
+.lvl.low::before{background:var(--low)}
+.lvl.med::before{background:var(--med)}
+.lvl.high::before{background:var(--high)}
+.lvl.crit::before{background:var(--crit)}
+.pill{font-family:var(--mono);font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+  padding:2px 8px;border:1px solid var(--ink);color:var(--ink);background:var(--paper);display:inline-block}
+.pill.ok{background:var(--ink);color:var(--paper)}
+.pill.no{color:var(--txt3);border-color:var(--hair)}
+
+.field{margin-bottom:14px}
+.field label{display:block;font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.8px;
+  color:var(--ink);margin-bottom:6px;font-weight:700}
+input,select,textarea{width:100%;background:var(--paper);border:1.5px solid var(--ink);color:var(--ink);
+  padding:9px 11px;font-family:var(--sans);font-size:13.5px;transition:.1s}
+textarea{resize:vertical;min-height:80px;line-height:1.55}
+input:focus,select:focus,textarea:focus{outline:none;box-shadow:4px 4px 0 rgba(10,10,10,.85)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+
+.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.toolbar .sp{flex:1}
+.seg{display:flex;border:1.5px solid var(--ink)}
+.seg button{background:var(--paper);border:none;border-right:1.5px solid var(--ink);color:var(--ink);padding:7px 14px;
+  cursor:pointer;font-family:var(--mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--ink);color:var(--paper)}
+
+.overlay{position:fixed;inset:0;background:rgba(10,10,10,.45);display:none;align-items:flex-start;justify-content:center;
+  padding:48px 16px;z-index:50;overflow-y:auto}
+.overlay.on{display:flex}
+.modal{background:var(--paper);border:2px solid var(--ink);width:100%;max-width:560px;box-shadow:11px 11px 0 rgba(10,10,10,.9);animation:pop .2s ease}
+@keyframes pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.modal header{padding:16px 22px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;align-items:center}
+.modal header h3{font-family:var(--sans);font-size:18px;font-weight:800;letter-spacing:-.4px}
+.modal .body{padding:22px}
+.modal footer{padding:16px 22px;border-top:2px solid var(--ink);display:flex;justify-content:flex-end;gap:10px}
+.x{cursor:pointer;color:var(--ink);font-size:20px;line-height:1;background:none;border:none}
+.x:hover{opacity:.45}
+
+.matrix{display:inline-grid;gap:3px;font-family:var(--mono)}
+.matrix .mcell{width:80px;height:54px;border:1px solid var(--ink);display:flex;flex-direction:column;align-items:center;
+  justify-content:center;font-weight:700;font-size:13px;position:relative}
+.matrix .mcell small{font-size:8px;opacity:.6;font-weight:400}
+.matrix .axis{display:flex;align-items:center;justify-content:center;color:var(--ink);font-size:11px;font-weight:700;width:80px}
+.matrix .corner{width:80px}
+.matrix .mcell .dot{position:absolute;top:3px;right:4px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);
+  width:19px;height:19px;display:grid;place-items:center;font-size:10px;font-weight:700}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-family:var(--mono);font-size:11px}
+.legend span{display:inline-flex;align-items:center;gap:7px;color:var(--ink)}
+.legend i{width:13px;height:13px;display:inline-block;border:1px solid var(--ink)}
+
+.ctrl-theme{margin-bottom:10px}
+.ctrl-head{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--paper);border:1.5px solid var(--ink);cursor:pointer}
+.ctrl-head:hover{background:#f4f4f4}
+.ctrl-head h4{font-family:var(--mono);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+.ctrl-head .cnt{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--txt2)}
+.ctrl-body{display:none}
+.ctrl-body.on{display:block;border:1.5px solid var(--ink);border-top:none}
+.ctrl-row{display:grid;grid-template-columns:54px 1fr 130px;gap:12px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--hair)}
+.ctrl-row:last-child{border-bottom:none}
+.ctrl-row:hover{background:#f4f4f4}
+.ctrl-row .ttl{font-size:13px}
+.ctrl-row .num{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--ink)}
+.ctrl-row select{padding:5px 7px;font-size:11px}
+.chk{display:flex;align-items:center;gap:9px}
+.chk input{width:auto;accent-color:#0a0a0a}
+
+.note{background:#f4f4f4;border-left:5px solid var(--ink);padding:13px 16px;color:#333;font-size:12.5px;margin:14px 0}
+.empty{text-align:center;padding:42px;color:var(--txt3);font-family:var(--mono);text-transform:uppercase;font-size:11px;letter-spacing:1.5px}
+.bars{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.bars .b{display:grid;grid-template-columns:96px 1fr 34px;gap:12px;align-items:center;font-family:var(--mono);font-size:11px;text-transform:uppercase}
+.bars .track{height:15px;background:#f0f0f0;border:1px solid var(--ink)}
+.bars .fill{height:100%;transition:width .6s ease}
+.bars .b span:last-child{text-align:right;font-weight:700}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);
+  color:var(--paper);padding:13px 22px;font-family:var(--mono);font-size:11px;font-weight:700;text-transform:uppercase;
+  letter-spacing:1px;box-shadow:7px 7px 0 rgba(10,10,10,.25);transition:.3s;z-index:99;opacity:0}
+.toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+
+.policy-doc{background:var(--paper);color:#111;border:1.5px solid var(--ink);padding:48px 56px;font-family:var(--sans);line-height:1.65;max-width:820px}
+.policy-doc h1{font-family:var(--sans);font-size:27px;font-weight:800;letter-spacing:-.6px;margin-bottom:4px}
+.policy-doc h2{font-size:14px;margin:26px 0 9px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.8px;
+  color:#0a0a0a;border-bottom:2px solid #0a0a0a;padding-bottom:6px}
+.policy-doc p,.policy-doc li{font-size:14px;margin-bottom:8px}
+.policy-doc ul{padding-left:22px}
+.policy-doc .meta{font-family:var(--mono);font-size:11px;color:#666;margin-bottom:18px;text-transform:uppercase;letter-spacing:.5px}
+
+@media (max-width:880px){.app{grid-template-columns:1fr}.side{position:static;height:auto}.g4,.g3,.g2{grid-template-columns:1fr 1fr}.main{padding:20px}}
+@media print{
+  body{background:none}
+  .side,.toolbar,.no-print{display:none !important}
+  .app{grid-template-columns:1fr}.main{max-width:none;padding:0}
+  .policy-doc{border:none;padding:0}
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">IS</div>
+      <div>
+        <h1>ISMS Console</h1>
+        <span>ISO/IEC 27001</span>
+      </div>
+    </div>
+    <div class="nav" id="nav">
+      <span class="lbl">Prezentare</span>
+      <button data-v="dash" class="on"><span class="ic">▣</span> Tablou de bord</button>
+      <button data-v="org"><span class="ic">◍</span> Organizație</button>
+      <span class="lbl">Analiză de risc</span>
+      <button data-v="assets"><span class="ic">⬡</span> Active informaționale</button>
+      <button data-v="threats"><span class="ic">⚠</span> Amenințări</button>
+      <button data-v="risk"><span class="ic">◷</span> Evaluarea riscului</button>
+      <span class="lbl">Tratament</span>
+      <button data-v="controls"><span class="ic">▤</span> Controale (Anexa A)</button>
+      <button data-v="policy"><span class="ic">§</span> Politică de securitate</button>
+    </div>
+    <div class="side-foot">
+      <div class="row">
+        <button class="btn sm full" id="exportBtn">⤓ Export</button>
+        <button class="btn sm full" id="importBtn">⤒ Import</button>
+      </div>
+      <button class="btn sm full danger" id="resetBtn">↺ Resetare date</button>
+      <input type="file" id="fileIn" accept="application/json" hidden>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <section class="view on" id="v-dash">
+      <div class="head">
+        <div class="kicker">Sistem de Management al Securității Informației</div>
+        <h2 id="dashTitle">Tablou de bord</h2>
+        <p>Privire de ansamblu asupra activelor, amenințărilor și riscurilor organizației, conform cerințelor standardului ISO/IEC 27001:2022.</p>
+      </div>
+      <div class="grid g4" id="stats"></div>
+
+      <div class="grid g2" style="margin-top:18px">
+        <div class="card pad">
+          <div class="sec-title" style="margin-top:0">Distribuția riscurilor <span class="tag">după nivel</span></div>
+          <div class="bars" id="riskBars"></div>
+        </div>
+        <div class="card pad">
+          <div class="sec-title" style="margin-top:0">Active după categorie</div>
+          <div class="bars" id="assetBars"></div>
+        </div>
+      </div>
+
+      <div class="sec-title">Riscuri prioritare <span class="tag">scor descrescător</span></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Risc</th><th>Activ</th><th>Scor</th><th>Nivel</th><th>Tratament</th></tr></thead>
+          <tbody id="topRisks"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="view" id="v-org">
+      <div class="head"><div class="kicker">Contextul organizației — Clauza 4</div><h2>Profilul organizației</h2>
+        <p>Descrierea organizației, domeniul de activitate, dimensiunea și structura departamentală — baza pentru stabilirea domeniului de aplicare al SMSI.</p></div>
+      <div class="grid g2">
+        <div class="card pad">
+          <div class="field"><label>Denumirea organizației</label><input id="org-name"></div>
+          <div class="row2">
+            <div class="field"><label>Domeniu de activitate</label><input id="org-domain"></div>
+            <div class="field"><label>Număr de angajați</label><input id="org-emp" type="number"></div>
+          </div>
+          <div class="field"><label>Descriere / domeniul de aplicare al SMSI</label><textarea id="org-desc" style="min-height:140px"></textarea></div>
+          <button class="btn pri" id="org-save">Salvează profilul</button>
+        </div>
+        <div class="card pad">
+          <div class="sec-title" style="margin-top:0">Departamente</div>
+          <div class="toolbar"><input id="dep-in" placeholder="Adaugă departament…" style="flex:1"><button class="btn pri" id="dep-add">+ Adaugă</button></div>
+          <div id="dep-list" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+          <div class="note">Structura departamentală ajută la atribuirea proprietarilor de active (Control 5.9) și a responsabilităților de securitate (Control 5.2).</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="v-assets">
+      <div class="head"><div class="kicker">Control 5.9 — Inventarul activelor</div><h2>Active informaționale</h2>
+        <p>Identificarea și clasificarea activelor pe patru categorii: informație, software, hardware și rețea. Fiecare activ este evaluat după Confidențialitate, Integritate și Disponibilitate (C-I-D).</p></div>
+      <div class="toolbar">
+        <div class="seg" id="asset-filter">
+          <button data-f="all" class="on">Toate</button>
+          <button data-f="informatie">Informație</button>
+          <button data-f="software">Software</button>
+          <button data-f="hardware">Hardware</button>
+          <button data-f="retea">Rețea</button>
+        </div>
+        <div class="sp"></div>
+        <button class="btn pri" id="asset-add">+ Activ nou</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Denumire</th><th>Categorie</th><th>Proprietar</th><th>C-I-D</th><th></th></tr></thead>
+          <tbody id="asset-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="view" id="v-threats">
+      <div class="head"><div class="kicker">Control 5.7 — Threat intelligence</div><h2>Amenințări de securitate</h2>
+        <p>Pentru fiecare activ se identifică amenințările posibile și vulnerabilitatea exploatată. O amenințare este o acțiune/eveniment care exploatează o slăbiciune (vulnerabilitate) a unui activ.</p></div>
+      <div class="toolbar"><div class="sp"></div><button class="btn pri" id="threat-add">+ Amenințare nouă</button></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Amenințare</th><th>Activ vizat</th><th>Vulnerabilitate exploatată</th><th></th></tr></thead>
+          <tbody id="threat-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="view" id="v-risk">
+      <div class="head"><div class="kicker">Clauza 6.1.2 / 8.2 — Evaluarea riscului</div><h2>Evaluarea riscului de securitate</h2>
+        <p>Evaluare prin metodă <b>calitativă</b> (Probabilitate × Impact, matrice 5×5) și <b>cantitativă</b> (ALE = Valoarea activului × Factor de expunere × Frecvență anuală). Fiecărui risc i se asociază o opțiune de tratament conform ISO 31000.</p></div>
+
+      <div class="seg" id="risk-mode" style="margin-bottom:18px">
+        <button data-m="qual" class="on">Calitativ (matrice)</button>
+        <button data-m="quant">Cantitativ (ALE)</button>
+      </div>
+
+      <div id="risk-qual">
+        <div class="grid g2">
+          <div class="card pad">
+            <div class="sec-title" style="margin-top:0">Matricea de risc 5×5</div>
+            <div id="matrix"></div>
+            <div class="legend">
+              <span><i style="background:var(--low)"></i> Scăzut (1–4)</span>
+              <span><i style="background:var(--med)"></i> Mediu (5–9)</span>
+              <span><i style="background:var(--high)"></i> Ridicat (10–14)</span>
+              <span><i style="background:var(--crit)"></i> Critic (15–25)</span>
+            </div>
+          </div>
+          <div class="card pad">
+            <div class="sec-title" style="margin-top:0">Scala de evaluare</div>
+            <table style="font-size:12.5px"><tbody>
+              <tr><td class="mono">1</td><td>Foarte scăzut(ă)</td><td class="muted">Rar / impact neglijabil</td></tr>
+              <tr><td class="mono">2</td><td>Scăzut(ă)</td><td class="muted">Improbabil / impact minor</td></tr>
+              <tr><td class="mono">3</td><td>Mediu(e)</td><td class="muted">Posibil / impact moderat</td></tr>
+              <tr><td class="mono">4</td><td>Ridicat(ă)</td><td class="muted">Probabil / impact major</td></tr>
+              <tr><td class="mono">5</td><td>Foarte ridicat(ă)</td><td class="muted">Aproape sigur / catastrofal</td></tr>
+            </tbody></table>
+            <div class="note">Scor risc = Probabilitate × Impact. Numerele din matrice arată câte riscuri cad în fiecare celulă.</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="risk-quant" style="display:none">
+        <div class="card pad">
+          <div class="sec-title" style="margin-top:0">Metoda cantitativă (monetară)</div>
+          <div class="grid g3">
+            <div><b>SLE</b> — Single Loss Expectancy<br><span class="muted">Pierderea la un singur incident = VA × FE</span></div>
+            <div><b>ARO</b> — Annual Rate of Occurrence<br><span class="muted">Frecvența anuală estimată a incidentului</span></div>
+            <div><b>ALE</b> — Annual Loss Expectancy<br><span class="muted">Pierderea anuală așteptată = SLE × ARO</span></div>
+          </div>
+          <div class="note">VA = valoarea activului (€), FE = factor de expunere (% pierdut într-un incident). ALE total = bază pentru justificarea investiției în controale.</div>
+        </div>
+      </div>
+
+      <div class="toolbar" style="margin-top:18px"><div class="sp"></div><button class="btn pri" id="risk-add">+ Risc nou</button></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr id="risk-thead"></tr></thead>
+          <tbody id="risk-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="view" id="v-controls">
+      <div class="head"><div class="kicker">Anexa A — 93 de controale (ISO/IEC 27002:2022)</div><h2>Controale de securitate · Declarația de aplicabilitate</h2>
+        <p>Selectarea controalelor pentru reducerea riscului. Marcați aplicabilitatea și starea de implementare. Aceasta constituie <b>Declarația de Aplicabilitate (SoA)</b> cerută de clauza 6.1.3.</p></div>
+      <div class="grid g4" id="ctrl-stats"></div>
+      <div class="toolbar" style="margin-top:16px">
+        <div class="seg" id="ctrl-filter">
+          <button data-f="all" class="on">Toate</button>
+          <button data-f="appl">Aplicabile</button>
+          <button data-f="impl">Implementate</button>
+        </div>
+        <div class="sp"></div>
+        <input id="ctrl-search" placeholder="Caută control…" style="max-width:240px">
+      </div>
+      <div id="ctrl-list" style="margin-top:14px"></div>
+    </section>
+
+    <section class="view" id="v-policy">
+      <div class="head no-print"><div class="kicker">Clauza 5.2 — Politica de securitate</div><h2>Politica de securitate a informației</h2>
+        <p>Document generat automat din datele organizației și controalele aplicabile. Editați câmpurile, regenerați și exportați/printați documentul final.</p></div>
+      <div class="toolbar no-print">
+        <button class="btn pri" id="pol-gen">↻ Generează din date</button>
+        <div class="sp"></div>
+        <button class="btn" id="pol-print">⎙ Printează / PDF</button>
+      </div>
+      <div id="policy-out"></div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <header><h3 id="m-title">—</h3><button class="x" id="m-close">✕</button></header>
+    <div class="body" id="m-body"></div>
+    <footer><button class="btn" id="m-cancel">Anulează</button><button class="btn pri" id="m-save">Salvează</button></footer>
+  </div>
+</div>
+
+<script>
+
+const KEY='isms_nextech_v1';
+let mem=null;
+const Store={
+  save(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){mem=JSON.parse(JSON.stringify(s));}},
+  load(){try{const v=localStorage.getItem(KEY);return v?JSON.parse(v):null;}catch(e){return mem;}},
+  clear(){try{localStorage.removeItem(KEY);}catch(e){}mem=null;}
+};
+
+const ANNEX=[
+['5.1','Politici pentru securitatea informației','org'],['5.2','Roluri și responsabilități în securitatea informației','org'],
+['5.3','Separarea sarcinilor','org'],['5.4','Responsabilitățile managementului','org'],
+['5.5','Contactul cu autoritățile','org'],['5.6','Contactul cu grupuri de interes special','org'],
+['5.7','Informații despre amenințări (Threat intelligence)','org'],['5.8','Securitatea informației în managementul proiectelor','org'],
+['5.9','Inventarul informației și al altor active asociate','org'],['5.10','Utilizarea acceptabilă a activelor','org'],
+['5.11','Returnarea activelor','org'],['5.12','Clasificarea informației','org'],
+['5.13','Etichetarea informației','org'],['5.14','Transferul informației','org'],
+['5.15','Controlul accesului','org'],['5.16','Managementul identității','org'],
+['5.17','Informații de autentificare','org'],['5.18','Drepturi de acces','org'],
+['5.19','Securitatea informației în relațiile cu furnizorii','org'],['5.20','Securitatea informației în acordurile cu furnizorii','org'],
+['5.21','Managementul securității în lanțul de aprovizionare TIC','org'],['5.22','Monitorizarea și revizuirea serviciilor furnizorilor','org'],
+['5.23','Securitatea informației la utilizarea serviciilor cloud','org'],['5.24','Planificarea managementului incidentelor','org'],
+['5.25','Evaluarea și decizia asupra evenimentelor de securitate','org'],['5.26','Răspunsul la incidentele de securitate','org'],
+['5.27','Învățarea din incidentele de securitate','org'],['5.28','Colectarea probelor','org'],
+['5.29','Securitatea informației pe durata perturbărilor','org'],['5.30','Pregătirea TIC pentru continuitatea activității','org'],
+['5.31','Cerințe legale, statutare și contractuale','org'],['5.32','Drepturi de proprietate intelectuală','org'],
+['5.33','Protecția înregistrărilor','org'],['5.34','Confidențialitatea și protecția datelor cu caracter personal','org'],
+['5.35','Revizuirea independentă a securității informației','org'],['5.36','Conformitatea cu politicile și standardele','org'],
+['5.37','Proceduri operaționale documentate','org'],
+['6.1','Verificarea candidaților (screening)','ppl'],['6.2','Termenii și condițiile de angajare','ppl'],
+['6.3','Conștientizare, educație și instruire în securitate','ppl'],['6.4','Proces disciplinar','ppl'],
+['6.5','Responsabilități după încetarea angajării','ppl'],['6.6','Acorduri de confidențialitate (NDA)','ppl'],
+['6.7','Munca de la distanță','ppl'],['6.8','Raportarea evenimentelor de securitate','ppl'],
+['7.1','Perimetre de securitate fizică','phy'],['7.2','Intrarea fizică','phy'],
+['7.3','Securizarea birourilor și facilităților','phy'],['7.4','Monitorizarea securității fizice','phy'],
+['7.5','Protecția împotriva amenințărilor fizice și de mediu','phy'],['7.6','Lucrul în zone securizate','phy'],
+['7.7','Birou curat și ecran curat','phy'],['7.8','Amplasarea și protecția echipamentelor','phy'],
+['7.9','Securitatea activelor în afara sediului','phy'],['7.10','Suporturi de stocare','phy'],
+['7.11','Utilități de suport','phy'],['7.12','Securitatea cablajelor','phy'],
+['7.13','Întreținerea echipamentelor','phy'],['7.14','Eliminarea/reutilizarea securizată a echipamentelor','phy'],
+['8.1','Dispozitive terminale ale utilizatorilor','tec'],['8.2','Drepturi de acces privilegiat','tec'],
+['8.3','Restricționarea accesului la informație','tec'],['8.4','Accesul la codul sursă','tec'],
+['8.5','Autentificare securizată','tec'],['8.6','Managementul capacității','tec'],
+['8.7','Protecția împotriva programelor malițioase','tec'],['8.8','Managementul vulnerabilităților tehnice','tec'],
+['8.9','Managementul configurațiilor','tec'],['8.10','Ștergerea informației','tec'],
+['8.11','Mascarea datelor','tec'],['8.12','Prevenirea scurgerilor de date (DLP)','tec'],
+['8.13','Copii de rezervă (backup)','tec'],['8.14','Redundanța facilităților de procesare','tec'],
+['8.15','Jurnalizare (logging)','tec'],['8.16','Activități de monitorizare','tec'],
+['8.17','Sincronizarea ceasurilor','tec'],['8.18','Utilizarea programelor utilitare privilegiate','tec'],
+['8.19','Instalarea software pe sistemele operaționale','tec'],['8.20','Securitatea rețelelor','tec'],
+['8.21','Securitatea serviciilor de rețea','tec'],['8.22','Segregarea rețelelor','tec'],
+['8.23','Filtrarea web','tec'],['8.24','Utilizarea criptografiei','tec'],
+['8.25','Ciclul de viață al dezvoltării securizate','tec'],['8.26','Cerințe de securitate ale aplicațiilor','tec'],
+['8.27','Principii de arhitectură și inginerie securizată','tec'],['8.28','Codare securizată','tec'],
+['8.29','Testarea securității în dezvoltare și acceptanță','tec'],['8.30','Dezvoltare externalizată','tec'],
+['8.31','Separarea mediilor dezvoltare/testare/producție','tec'],['8.32','Managementul schimbărilor','tec'],
+['8.33','Informații de testare','tec'],['8.34','Protecția sistemelor în timpul testelor de audit','tec']
+];
+const THEMES={org:'5 · Controale organizatorice',ppl:'6 · Controale de personal',phy:'7 · Controale fizice',tec:'8 · Controale tehnologice'};
+
+function seed(){
+  return {
+    org:{name:'NexTech Solutions SRL',domain:'Dezvoltare software — aplicații web/mobile și servicii cloud',emp:85,
+      desc:'NexTech Solutions este o companie de dezvoltare software care creează aplicații web și mobile și oferă servicii de tip SaaS găzduite în cloud pentru clienți din UE. SMSI acoperă toate procesele de dezvoltare, infrastructura cloud și on-premise, datele clienților și activitatea angajaților din sediul central și a celor care lucrează la distanță.',
+      deps:['Dezvoltare','QA / Testare','DevOps & Infrastructură','Securitate IT','Vânzări','Resurse Umane','Financiar','Management']},
+    assets:[
+      {id:'A-01',name:'Cod sursă produse',cat:'informatie',owner:'Dezvoltare',c:3,i:3,a:2,desc:'Repository-uri Git cu codul sursă al produselor — proprietate intelectuală.'},
+      {id:'A-02',name:'Date personale clienți (PII)',cat:'informatie',owner:'Securitate IT',c:3,i:3,a:2,desc:'Conturi, autentificare, date de facturare ale utilizatorilor finali.'},
+      {id:'A-03',name:'Baze de date producție',cat:'informatie',owner:'DevOps & Infrastructură',c:3,i:3,a:3,desc:'Baze de date SQL ale aplicațiilor în producție.'},
+      {id:'A-04',name:'Aplicații web proprii',cat:'software',owner:'Dezvoltare',c:2,i:3,a:3,desc:'Aplicațiile SaaS expuse public clienților.'},
+      {id:'A-05',name:'Sistem CI/CD (GitLab)',cat:'software',owner:'DevOps & Infrastructură',c:3,i:2,a:2,desc:'Pipeline de build/deploy automat, conține secrete și chei.'},
+      {id:'A-06',name:'Sisteme de operare servere',cat:'software',owner:'DevOps & Infrastructură',c:2,i:3,a:3,desc:'Linux/Windows Server pe infrastructura de producție.'},
+      {id:'A-07',name:'Servere de producție',cat:'hardware',owner:'DevOps & Infrastructură',c:2,i:3,a:3,desc:'Servere fizice și instanțe cloud care găzduiesc serviciile.'},
+      {id:'A-08',name:'Laptopuri angajați',cat:'hardware',owner:'Securitate IT',c:2,i:2,a:1,desc:'Stații de lucru, inclusiv dispozitive folosite la distanță.'},
+      {id:'A-09',name:'Echipamente de rețea',cat:'hardware',owner:'DevOps & Infrastructură',c:1,i:2,a:3,desc:'Routere, switch-uri și firewall-uri din sediu.'},
+      {id:'A-10',name:'VPN acces la distanță',cat:'retea',owner:'Securitate IT',c:3,i:2,a:2,desc:'Tunel VPN pentru angajații care lucrează de acasă.'},
+      {id:'A-11',name:'Rețea WiFi corporativă',cat:'retea',owner:'DevOps & Infrastructură',c:2,i:2,a:2,desc:'Rețeaua wireless internă din birou.'},
+      {id:'A-12',name:'Conexiune internet (ISP)',cat:'retea',owner:'DevOps & Infrastructură',c:1,i:1,a:3,desc:'Legătura de internet și serviciile publice expuse.'}
+    ],
+    threats:[
+      {id:'T-01',asset:'A-01',name:'Acces neautorizat la repository',vuln:'Drepturi de acces necontrolate, credențiale slabe'},
+      {id:'T-02',asset:'A-02',name:'Breșă de date / scurgere PII',vuln:'Date stocate necriptat, control de acces insuficient'},
+      {id:'T-03',asset:'A-03',name:'SQL injection',vuln:'Lipsa validării datelor de intrare'},
+      {id:'T-04',asset:'A-04',name:'Atacuri OWASP (XSS, CSRF)',vuln:'Cod nesecurizat, lipsă testare de securitate'},
+      {id:'T-05',asset:'A-05',name:'Compromiterea lanțului de aprovizionare',vuln:'Secrete expuse în pipeline, dependențe vulnerabile'},
+      {id:'T-06',asset:'A-07',name:'Ransomware',vuln:'Lipsă patch-uri, backup netestat'},
+      {id:'T-07',asset:'A-08',name:'Furt / pierdere laptop',vuln:'Disc nesecurizat (fără criptare)'},
+      {id:'T-08',asset:'A-10',name:'Credențiale VPN compromise',vuln:'Lipsa autentificării multi-factor (MFA)'},
+      {id:'T-09',asset:'A-11',name:'Man-in-the-middle WiFi',vuln:'Criptare slabă, puncte de acces neautorizate'},
+      {id:'T-10',asset:'A-12',name:'Atac DDoS',vuln:'Lipsa protecției anti-DDoS la nivel de rețea'}
+    ],
+    risks:[
+      {id:'R-01',threat:'T-02',p:4,im:5,treat:'reduce',av:200000,ef:60,aro:0.5,ctrls:['5.34','8.12','8.24'],note:'Pierdere de date personale — impact major reputațional și legal (GDPR).'},
+      {id:'R-02',threat:'T-03',p:3,im:5,treat:'reduce',av:150000,ef:50,aro:0.4,ctrls:['8.26','8.28','8.29'],note:'Injecție SQL în aplicații expuse public.'},
+      {id:'R-03',threat:'T-06',p:3,im:5,treat:'reduce',av:300000,ef:70,aro:0.3,ctrls:['8.7','8.13','8.8'],note:'Ransomware pe infrastructura de producție.'},
+      {id:'R-04',threat:'T-01',p:3,im:4,treat:'reduce',av:250000,ef:40,aro:0.3,ctrls:['8.4','5.18','8.2'],note:'Furt de cod sursă / proprietate intelectuală.'},
+      {id:'R-05',threat:'T-08',p:4,im:4,treat:'reduce',av:120000,ef:50,aro:0.6,ctrls:['8.5','5.17','5.15'],note:'Acces neautorizat prin VPN fără MFA.'},
+      {id:'R-06',threat:'T-04',p:4,im:3,treat:'reduce',av:100000,ef:40,aro:0.8,ctrls:['8.25','8.26','8.29'],note:'Vulnerabilități web frecvente.'},
+      {id:'R-07',threat:'T-07',p:3,im:3,treat:'reduce',av:40000,ef:30,aro:1,ctrls:['8.1','7.9','8.24'],note:'Laptop pierdut cu date locale.'},
+      {id:'R-08',threat:'T-10',p:3,im:3,treat:'transfer',av:80000,ef:35,aro:0.7,ctrls:['8.20','8.21'],note:'DDoS — parțial transferat către furnizor anti-DDoS.'},
+      {id:'R-09',threat:'T-05',p:2,im:4,treat:'reduce',av:130000,ef:45,aro:0.3,ctrls:['8.30','5.21','8.4'],note:'Compromiterea pipeline-ului CI/CD.'},
+      {id:'R-10',threat:'T-09',p:2,im:2,treat:'accept',av:20000,ef:25,aro:0.5,ctrls:['8.22'],note:'Risc rezidual scăzut acceptat de management.'}
+    ],
+    controls:{}
+  };
+}
+
+function deriveControls(st){
+  const used=new Set(); st.risks.forEach(r=>(r.ctrls||[]).forEach(c=>used.add(c)));
+  ANNEX.forEach(([n])=>{
+    if(!st.controls[n]) st.controls[n]={appl:used.has(n),status:used.has(n)?'plan':'na'};
+  });
+
+  ['5.1','5.2','6.3','8.13','8.7','5.34'].forEach(n=>{if(st.controls[n]){st.controls[n].appl=true;st.controls[n].status='impl';}});
+}
+
+let S=Store.load();
+if(!S){S=seed();deriveControls(S);Store.save(S);}
+else if(!S.controls)S.controls={};
+deriveControls(S);
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function save(){Store.save(S);}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200);}
+function nextId(arr,p){let m=0;arr.forEach(x=>{const n=parseInt((x.id||'').split('-')[1]);if(n>m)m=n;});return p+'-'+String(m+1).padStart(2,'0');}
+const CATLBL={informatie:'Informație',software:'Software',hardware:'Hardware',retea:'Rețea'};
+const CATBADGE={informatie:'b-info',software:'b-soft',hardware:'b-hw',retea:'b-net'};
+const TREAT={reduce:'Reducere',accept:'Acceptare',transfer:'Transfer',avoid:'Evitare'};
+function score(p,im){return p*im;}
+function level(sc){return sc<=4?'low':sc<=9?'med':sc<=14?'high':'crit';}
+const LVLLBL={low:'Scăzut',med:'Mediu',high:'Ridicat',crit:'Critic'};
+const LVLCOL={low:'var(--low)',med:'var(--med)',high:'var(--high)',crit:'var(--crit)'};
+function asset(id){return S.assets.find(a=>a.id===id);}
+function threat(id){return S.threats.find(t=>t.id===id);}
+function ciaText(v){return v>=3?'Ridicat':v>=2?'Mediu':'Scăzut';}
+function money(n){return '€'+Math.round(n).toLocaleString('ro-RO');}
+
+$('#nav').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-v]');if(!b)return;
+  $$('#nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  $$('.view').forEach(v=>v.classList.remove('on'));$('#v-'+b.dataset.v).classList.add('on');
+  if(b.dataset.v==='dash')renderDash();
+});
+
+function renderDash(){
+  $('#dashTitle').textContent='Tablou de bord · '+S.org.name;
+  const risks=S.risks.map(r=>({...r,sc:score(r.p,r.im)}));
+  const crit=risks.filter(r=>r.sc>=15).length;
+  const appl=Object.values(S.controls).filter(c=>c.appl).length;
+  const impl=Object.values(S.controls).filter(c=>c.appl&&c.status==='impl').length;
+  const stats=[
+    ['Active inventariate',S.assets.length,'#0a0a0a'],
+    ['Amenințări identificate',S.threats.length,'#0a0a0a'],
+    ['Riscuri evaluate',S.risks.length,'#0a0a0a'],
+    ['Riscuri critice',crit,'#0a0a0a']
+  ];
+  $('#stats').innerHTML=stats.map(([k,v,c])=>
+    `<div class="card stat"><div class="bar" style="background:${c}"></div><div class="v" style="color:${c}">${v}</div><div class="k">${k}</div></div>`).join('');
+
+  const counts={low:0,med:0,high:0,crit:0};risks.forEach(r=>counts[level(r.sc)]++);
+  const tot=risks.length||1;
+  $('#riskBars').innerHTML=['crit','high','med','low'].map(l=>
+    `<div class="b"><span>${LVLLBL[l]}</span><div class="track"><div class="fill" style="width:${counts[l]/tot*100}%;background:${LVLCOL[l]}"></div></div><span class="mono">${counts[l]}</span></div>`).join('');
+
+  const ac={informatie:0,software:0,hardware:0,retea:0};S.assets.forEach(a=>ac[a.cat]++);
+  const at=S.assets.length||1;
+  const acol={informatie:'#0a0a0a',software:'#5a5a5a',hardware:'#9c9c9c',retea:'#d2d2d2'};
+  $('#assetBars').innerHTML=Object.keys(ac).map(k=>
+    `<div class="b"><span>${CATLBL[k]}</span><div class="track"><div class="fill" style="width:${ac[k]/at*100}%;background:${acol[k]}"></div></div><span class="mono">${ac[k]}</span></div>`).join('');
+
+  risks.sort((a,b)=>b.sc-a.sc);
+  $('#topRisks').innerHTML=risks.slice(0,6).map(r=>{
+    const t=threat(r.threat),a=t?asset(t.asset):null,l=level(r.sc);
+    return `<tr><td><span class="id-chip">${r.id}</span></td><td>${t?t.name:'—'}</td>
+      <td class="muted">${a?a.name:'—'}</td><td class="mono">${r.sc}</td>
+      <td><span class="lvl ${l}">${LVLLBL[l]}</span></td><td><span class="pill">${TREAT[r.treat]}</span></td></tr>`;
+  }).join('');
+}
+
+function renderOrg(){
+  $('#org-name').value=S.org.name;$('#org-domain').value=S.org.domain;
+  $('#org-emp').value=S.org.emp;$('#org-desc').value=S.org.desc;renderDeps();
+}
+function renderDeps(){
+  $('#dep-list').innerHTML=S.org.deps.map((d,i)=>
+    `<span class="pill" style="display:inline-flex;gap:7px;align-items:center;padding:5px 10px">${d}
+      <button class="x" style="font-size:13px" data-dep="${i}">✕</button></span>`).join('');
+}
+$('#org-save').onclick=()=>{S.org.name=$('#org-name').value;S.org.domain=$('#org-domain').value;
+  S.org.emp=+$('#org-emp').value;S.org.desc=$('#org-desc').value;save();toast('Profil salvat ✓');};
+$('#dep-add').onclick=()=>{const v=$('#dep-in').value.trim();if(!v)return;S.org.deps.push(v);$('#dep-in').value='';save();renderDeps();};
+$('#dep-list').addEventListener('click',e=>{const b=e.target.closest('[data-dep]');if(!b)return;S.org.deps.splice(+b.dataset.dep,1);save();renderDeps();});
+
+let assetFilter='all';
+$('#asset-filter').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  $$('#asset-filter button').forEach(x=>x.classList.remove('on'));b.classList.add('on');assetFilter=b.dataset.f;renderAssets();});
+function renderAssets(){
+  const rows=S.assets.filter(a=>assetFilter==='all'||a.cat===assetFilter);
+  $('#asset-body').innerHTML=rows.length?rows.map(a=>
+    `<tr><td><span class="id-chip">${a.id}</span></td>
+      <td><b>${a.name}</b><div class="muted" style="font-size:11.5px;margin-top:3px">${a.desc||''}</div></td>
+      <td><span class="badge ${CATBADGE[a.cat]}">${CATLBL[a.cat]}</span></td>
+      <td class="muted">${a.owner||'—'}</td>
+      <td class="mono" style="font-size:12px">C${a.c} I${a.i} D${a.a}</td>
+      <td style="white-space:nowrap"><button class="btn sm" data-edit="${a.id}">✎</button> <button class="btn sm danger" data-del="${a.id}">✕</button></td></tr>`).join('')
+    :`<tr><td colspan="6"><div class="empty">Niciun activ în această categorie.</div></td></tr>`;
+}
+function assetForm(a){
+  const deps=S.org.deps.map(d=>`<option ${a&&a.owner===d?'selected':''}>${d}</option>`).join('');
+  return `<div class="field"><label>Denumire activ</label><input id="f-name" value="${a?a.name:''}"></div>
+    <div class="row2">
+      <div class="field"><label>Categorie</label><select id="f-cat">
+        ${Object.keys(CATLBL).map(k=>`<option value="${k}" ${a&&a.cat===k?'selected':''}>${CATLBL[k]}</option>`).join('')}</select></div>
+      <div class="field"><label>Proprietar (departament)</label><select id="f-owner">${deps}</select></div>
+    </div>
+    <div class="field"><label>Descriere</label><textarea id="f-desc">${a?a.desc||'':''}</textarea></div>
+    <div class="row3">
+      <div class="field"><label>Confidențialitate</label><select id="f-c">${[1,2,3].map(n=>`<option value="${n}" ${a&&a.c===n?'selected':''}>${n} — ${ciaText(n)}</option>`).join('')}</select></div>
+      <div class="field"><label>Integritate</label><select id="f-i">${[1,2,3].map(n=>`<option value="${n}" ${a&&a.i===n?'selected':''}>${n} — ${ciaText(n)}</option>`).join('')}</select></div>
+      <div class="field"><label>Disponibilitate</label><select id="f-a">${[1,2,3].map(n=>`<option value="${n}" ${a&&a.a===n?'selected':''}>${n} — ${ciaText(n)}</option>`).join('')}</select></div>
+    </div>`;
+}
+$('#asset-add').onclick=()=>openModal('Activ nou',assetForm(null),()=>{
+  S.assets.push({id:nextId(S.assets,'A'),name:$('#f-name').value,cat:$('#f-cat').value,owner:$('#f-owner').value,
+    desc:$('#f-desc').value,c:+$('#f-c').value,i:+$('#f-i').value,a:+$('#f-a').value});
+  save();renderAssets();toast('Activ adăugat ✓');});
+$('#asset-body').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-edit]'),de=e.target.closest('[data-del]');
+  if(ed){const a=asset(ed.dataset.edit);openModal('Editare activ',assetForm(a),()=>{
+    Object.assign(a,{name:$('#f-name').value,cat:$('#f-cat').value,owner:$('#f-owner').value,desc:$('#f-desc').value,c:+$('#f-c').value,i:+$('#f-i').value,a:+$('#f-a').value});
+    save();renderAssets();toast('Activ actualizat ✓');});}
+  if(de){if(confirm('Ștergeți acest activ?')){S.assets=S.assets.filter(x=>x.id!==de.dataset.del);save();renderAssets();}}
+});
+
+function renderThreats(){
+  $('#threat-body').innerHTML=S.threats.length?S.threats.map(t=>{const a=asset(t.asset);
+    return `<tr><td><span class="id-chip">${t.id}</span></td><td><b>${t.name}</b></td>
+      <td>${a?`<span class="badge ${CATBADGE[a.cat]}">${a.name}</span>`:'<span class="muted">—</span>'}</td>
+      <td class="muted">${t.vuln||''}</td>
+      <td style="white-space:nowrap"><button class="btn sm" data-tedit="${t.id}">✎</button> <button class="btn sm danger" data-tdel="${t.id}">✕</button></td></tr>`;}).join('')
+    :`<tr><td colspan="5"><div class="empty">Nicio amenințare definită.</div></td></tr>`;
+}
+function threatForm(t){
+  const opts=S.assets.map(a=>`<option value="${a.id}" ${t&&t.asset===a.id?'selected':''}>${a.id} · ${a.name}</option>`).join('');
+  return `<div class="field"><label>Denumirea amenințării</label><input id="tf-name" value="${t?t.name:''}"></div>
+    <div class="field"><label>Activ vizat</label><select id="tf-asset">${opts}</select></div>
+    <div class="field"><label>Vulnerabilitate exploatată</label><textarea id="tf-vuln">${t?t.vuln||'':''}</textarea></div>`;
+}
+$('#threat-add').onclick=()=>openModal('Amenințare nouă',threatForm(null),()=>{
+  S.threats.push({id:nextId(S.threats,'T'),name:$('#tf-name').value,asset:$('#tf-asset').value,vuln:$('#tf-vuln').value});
+  save();renderThreats();toast('Amenințare adăugată ✓');});
+$('#threat-body').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-tedit]'),de=e.target.closest('[data-tdel]');
+  if(ed){const t=threat(ed.dataset.tedit);openModal('Editare amenințare',threatForm(t),()=>{
+    Object.assign(t,{name:$('#tf-name').value,asset:$('#tf-asset').value,vuln:$('#tf-vuln').value});save();renderThreats();toast('Actualizat ✓');});}
+  if(de){if(confirm('Ștergeți această amenințare?')){S.threats=S.threats.filter(x=>x.id!==de.dataset.tdel);save();renderThreats();}}
+});
+
+let riskMode='qual';
+$('#risk-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  $$('#risk-mode button').forEach(x=>x.classList.remove('on'));b.classList.add('on');riskMode=b.dataset.m;
+  $('#risk-qual').style.display=riskMode==='qual'?'block':'none';
+  $('#risk-quant').style.display=riskMode==='quant'?'block':'none';renderRisk();});
+function renderMatrix(){
+  const counts={};S.risks.forEach(r=>{const k=r.p+'-'+r.im;counts[k]=(counts[k]||0)+1;});
+  let h='<div class="matrix" style="grid-template-columns:repeat(6,auto)">';
+  h+='<div class="corner"></div>';
+  for(let p=1;p<=5;p++)h+=`<div class="axis">P${p}</div>`;
+  for(let im=5;im>=1;im--){
+    h+=`<div class="axis">I${im}</div>`;
+    for(let p=1;p<=5;p++){const sc=p*im,l=level(sc),n=counts[p+'-'+im];
+      h+=`<div class="mcell" style="background:${LVLCOL[l]};color:${(l==='crit'||l==='high')?'#fff':'#0a0a0a'}">${sc}<small>P${p}·I${im}</small>${n?`<span class="dot">${n}</span>`:''}</div>`;}
+  }
+  h+='</div><div class="muted" style="font-size:11px;margin-top:8px">Axa orizontală: Probabilitate (P) · Axa verticală: Impact (I)</div>';
+  $('#matrix').innerHTML=h;
+}
+function renderRisk(){
+  if(riskMode==='qual')renderMatrix();
+  const thead=riskMode==='qual'
+    ?['ID','Amenințare / Activ','Prob.','Impact','Scor','Nivel','Tratament','Controale','']
+    :['ID','Amenințare / Activ','VA','FE %','ARO','SLE','ALE','Tratament',''];
+  $('#risk-thead').innerHTML=thead.map(h=>`<th>${h}</th>`).join('');
+  S.risks.forEach(r=>{r.sc=score(r.p,r.im);r.sle=r.av*r.ef/100;r.ale=r.sle*r.aro;});
+  const sorted=[...S.risks].sort((a,b)=>riskMode==='qual'?b.sc-a.sc:b.ale-a.ale);
+  $('#risk-body').innerHTML=sorted.length?sorted.map(r=>{
+    const t=threat(r.threat),a=t?asset(t.asset):null,l=level(r.sc);
+    const head=`<td><span class="id-chip">${r.id}</span></td>
+      <td><b>${t?t.name:'—'}</b><div class="muted" style="font-size:11.5px">${a?a.name:''}</div></td>`;
+    const act=`<td style="white-space:nowrap"><button class="btn sm" data-redit="${r.id}">✎</button> <button class="btn sm danger" data-rdel="${r.id}">✕</button></td>`;
+    if(riskMode==='qual'){
+      const cc=(r.ctrls||[]).map(c=>`<span class="id-chip" style="font-size:10px">${c}</span>`).join(' ');
+      return `<tr>${head}<td class="mono">${r.p}</td><td class="mono">${r.im}</td><td class="mono"><b>${r.sc}</b></td>
+        <td><span class="lvl ${l}">${LVLLBL[l]}</span></td><td><span class="pill">${TREAT[r.treat]}</span></td>
+        <td style="max-width:140px">${cc||'<span class="muted">—</span>'}</td>${act}</tr>`;
+    }else{
+      return `<tr>${head}<td class="mono">${money(r.av)}</td><td class="mono">${r.ef}%</td><td class="mono">${r.aro}</td>
+        <td class="mono">${money(r.sle)}</td><td class="mono" style="color:var(--crit)"><b>${money(r.ale)}</b></td>
+        <td><span class="pill">${TREAT[r.treat]}</span></td>${act}</tr>`;
+    }
+  }).join('')
+    :`<tr><td colspan="9"><div class="empty">Niciun risc evaluat.</div></td></tr>`;
+  if(riskMode==='quant'){
+    const tot=S.risks.reduce((s,r)=>s+r.ale,0);
+    $('#risk-body').innerHTML+=`<tr style="background:var(--bg2)"><td colspan="6" style="text-align:right"><b>ALE total anual estimat</b></td><td class="mono" style="color:var(--crit)"><b>${money(tot)}</b></td><td colspan="2"></td></tr>`;
+  }
+}
+function riskForm(r){
+  const topts=S.threats.map(t=>`<option value="${t.id}" ${r&&r.threat===t.id?'selected':''}>${t.id} · ${t.name}</option>`).join('');
+  const sel=(v,cur)=>`<option value="${v}" ${cur==v?'selected':''}>${v}</option>`;
+  const ctrlOpts=ANNEX.map(([n,ti])=>`<option value="${n}" ${r&&(r.ctrls||[]).includes(n)?'selected':''}>${n} — ${ti}</option>`).join('');
+  return `<div class="field"><label>Amenințare asociată</label><select id="rf-threat">${topts}</select></div>
+    <div class="sec-title" style="font-size:14px;margin:10px 0 8px">Evaluare calitativă</div>
+    <div class="row2">
+      <div class="field"><label>Probabilitate (1–5)</label><select id="rf-p">${[1,2,3,4,5].map(n=>sel(n,r?r.p:3)).join('')}</select></div>
+      <div class="field"><label>Impact (1–5)</label><select id="rf-im">${[1,2,3,4,5].map(n=>sel(n,r?r.im:3)).join('')}</select></div>
+    </div>
+    <div class="sec-title" style="font-size:14px;margin:10px 0 8px">Evaluare cantitativă (€)</div>
+    <div class="row3">
+      <div class="field"><label>Valoare activ (VA)</label><input id="rf-av" type="number" value="${r?r.av:50000}"></div>
+      <div class="field"><label>Factor expunere (FE %)</label><input id="rf-ef" type="number" value="${r?r.ef:40}"></div>
+      <div class="field"><label>Frecvență anuală (ARO)</label><input id="rf-aro" type="number" step="0.1" value="${r?r.aro:0.5}"></div>
+    </div>
+    <div class="field"><label>Opțiune de tratament</label><select id="rf-treat">
+      ${Object.keys(TREAT).map(k=>`<option value="${k}" ${r&&r.treat===k?'selected':''}>${TREAT[k]}</option>`).join('')}</select></div>
+    <div class="field"><label>Controale aplicate (Ctrl/Cmd + click pentru selecție multiplă)</label>
+      <select id="rf-ctrls" multiple size="6" style="height:auto">${ctrlOpts}</select></div>
+    <div class="field"><label>Observații</label><textarea id="rf-note">${r?r.note||'':''}</textarea></div>`;
+}
+function collectCtrls(){return [...$('#rf-ctrls').selectedOptions].map(o=>o.value);}
+$('#risk-add').onclick=()=>openModal('Risc nou',riskForm(null),()=>{
+  const ctrls=collectCtrls();
+  S.risks.push({id:nextId(S.risks,'R'),threat:$('#rf-threat').value,p:+$('#rf-p').value,im:+$('#rf-im').value,
+    av:+$('#rf-av').value,ef:+$('#rf-ef').value,aro:+$('#rf-aro').value,treat:$('#rf-treat').value,ctrls,note:$('#rf-note').value});
+  ctrls.forEach(c=>{S.controls[c]={appl:true,status:S.controls[c]&&S.controls[c].status==='impl'?'impl':'plan'};});
+  save();renderRisk();toast('Risc adăugat ✓');});
+$('#risk-body').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-redit]'),de=e.target.closest('[data-rdel]');
+  if(ed){const r=S.risks.find(x=>x.id===ed.dataset.redit);openModal('Editare risc',riskForm(r),()=>{
+    const ctrls=collectCtrls();
+    Object.assign(r,{threat:$('#rf-threat').value,p:+$('#rf-p').value,im:+$('#rf-im').value,av:+$('#rf-av').value,
+      ef:+$('#rf-ef').value,aro:+$('#rf-aro').value,treat:$('#rf-treat').value,ctrls,note:$('#rf-note').value});
+    ctrls.forEach(c=>{S.controls[c]={appl:true,status:S.controls[c]&&S.controls[c].status==='impl'?'impl':'plan'};});
+    save();renderRisk();toast('Risc actualizat ✓');});}
+  if(de){if(confirm('Ștergeți acest risc?')){S.risks=S.risks.filter(x=>x.id!==de.dataset.rdel);save();renderRisk();}}
+});
+
+let ctrlFilter='all';
+$('#ctrl-filter').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  $$('#ctrl-filter button').forEach(x=>x.classList.remove('on'));b.classList.add('on');ctrlFilter=b.dataset.f;renderControls();});
+$('#ctrl-search').addEventListener('input',renderControls);
+function renderControls(){
+  const appl=Object.values(S.controls).filter(c=>c.appl).length;
+  const impl=Object.values(S.controls).filter(c=>c.appl&&c.status==='impl').length;
+  const plan=Object.values(S.controls).filter(c=>c.appl&&c.status==='plan').length;
+  $('#ctrl-stats').innerHTML=[
+    ['Total controale',ANNEX.length,'#0a0a0a'],['Aplicabile',appl,'#0a0a0a'],
+    ['Implementate',impl,'#0a0a0a'],['Planificate',plan,'#0a0a0a']
+  ].map(([k,v,c])=>`<div class="card stat"><div class="bar" style="background:${c}"></div><div class="v" style="color:${c}">${v}</div><div class="k">${k}</div></div>`).join('');
+
+  const q=($('#ctrl-search').value||'').toLowerCase();
+  let html='';
+  Object.keys(THEMES).forEach(th=>{
+    let items=ANNEX.filter(([n,ti,t])=>t===th)
+      .filter(([n,ti])=>{
+        const st=S.controls[n];
+        if(ctrlFilter==='appl'&&!st.appl)return false;
+        if(ctrlFilter==='impl'&&!(st.appl&&st.status==='impl'))return false;
+        if(q&&!(n.includes(q)||ti.toLowerCase().includes(q)))return false;
+        return true;});
+    if(!items.length)return;
+    const applc=ANNEX.filter(([n,ti,t])=>t===th&&S.controls[n].appl).length;
+    html+=`<div class="ctrl-theme"><div class="ctrl-head" data-th="${th}"><span style="color:var(--acc)">▾</span>
+      <h4>${THEMES[th]}</h4><span class="cnt">${applc} aplicabile / ${ANNEX.filter(x=>x[2]===th).length}</span></div>
+      <div class="ctrl-body on" id="cb-${th}">`;
+    items.forEach(([n,ti])=>{const st=S.controls[n];
+      html+=`<div class="ctrl-row">
+        <span class="num">${n}</span>
+        <div><label class="chk"><input type="checkbox" data-appl="${n}" ${st.appl?'checked':''}>
+          <span class="ttl">${ti}</span></label></div>
+        <select data-status="${n}" ${st.appl?'':'disabled'}>
+          <option value="impl" ${st.status==='impl'?'selected':''}>Implementat</option>
+          <option value="plan" ${st.status==='plan'?'selected':''}>Planificat</option>
+          <option value="na" ${st.status==='na'?'selected':''}>Neaplicabil</option>
+        </select></div>`;});
+    html+='</div></div>';
+  });
+  $('#ctrl-list').innerHTML=html||'<div class="empty">Niciun control corespunde filtrului.</div>';
+}
+$('#ctrl-list').addEventListener('click',e=>{const h=e.target.closest('.ctrl-head');if(h){$('#cb-'+h.dataset.th).classList.toggle('on');h.querySelector('span').textContent=$('#cb-'+h.dataset.th).classList.contains('on')?'▾':'▸';}});
+$('#ctrl-list').addEventListener('change',e=>{
+  const ap=e.target.closest('[data-appl]'),st=e.target.closest('[data-status]');
+  if(ap){const n=ap.dataset.appl;S.controls[n].appl=ap.checked;if(!ap.checked)S.controls[n].status='na';else if(S.controls[n].status==='na')S.controls[n].status='plan';save();renderControls();}
+  if(st){S.controls[st.dataset.status].status=st.value;save();renderControls();}
+});
+
+function genPolicy(){
+  const o=S.org;
+  const applControls=ANNEX.filter(([n])=>S.controls[n]&&S.controls[n].appl);
+  const byTheme=th=>applControls.filter(c=>c[2]===th).map(c=>`<li><b>${c[0]}</b> — ${c[1]}</li>`).join('');
+  const crit=S.risks.map(r=>({...r,sc:score(r.p,r.im)})).filter(r=>r.sc>=10).length;
+  const today=new Date().toLocaleDateString('ro-RO');
+  return `<div class="policy-doc" id="polDoc">
+    <h1>Politica de Securitate a Informației</h1>
+    <div class="meta">${o.name} · Versiune 1.0 · Data: ${today} · Clasificare: Intern · Conform ISO/IEC 27001:2022</div>
+
+    <h2>1. Scop</h2>
+    <p>Prezenta politică stabilește cadrul de management al securității informației în cadrul ${o.name}, în scopul protejării confidențialității, integrității și disponibilității activelor informaționale ale organizației și ale clienților săi. Politica reflectă angajamentul conducerii față de îmbunătățirea continuă a Sistemului de Management al Securității Informației (SMSI).</p>
+
+    <h2>2. Domeniu de aplicare</h2>
+    <p>${o.desc} Politica se aplică tuturor celor ${o.emp} de angajați, contractorilor și părților terțe care accesează sistemele și datele organizației, în următoarele departamente: ${o.deps.join(', ')}.</p>
+
+    <h2>3. Obiective de securitate</h2>
+    <ul>
+      <li>Protejarea datelor cu caracter personal ale clienților în conformitate cu legislația aplicabilă (GDPR).</li>
+      <li>Asigurarea continuității serviciilor și a disponibilității aplicațiilor găzduite.</li>
+      <li>Protejarea proprietății intelectuale (codul sursă al produselor).</li>
+      <li>Reducerea riscurilor de securitate la un nivel acceptabil — în prezent ${crit} riscuri sunt clasificate ca ridicate/critice și sunt în tratament.</li>
+    </ul>
+
+    <h2>4. Roluri și responsabilități</h2>
+    <ul>
+      <li><b>Conducerea (Management):</b> aprobă politica, alocă resurse și revizuiește SMSI.</li>
+      <li><b>Responsabilul cu securitatea (CISO / Securitate IT):</b> implementează, monitorizează și raportează starea securității.</li>
+      <li><b>Proprietarii de active:</b> răspund de clasificarea și protejarea activelor din responsabilitatea lor.</li>
+      <li><b>Toți angajații:</b> respectă politica și raportează evenimentele de securitate.</li>
+    </ul>
+
+    <h2>5. Clasificarea informației</h2>
+    <p>Informația este clasificată în: Public, Intern, Confidențial și Strict confidențial. Datele cu caracter personal și codul sursă sunt tratate ca minimum Confidențial și protejate prin criptare și control de acces.</p>
+
+    <h2>6. Controale de securitate aplicabile</h2>
+    <p>Următoarele controale din Anexa A a ISO/IEC 27001:2022 au fost identificate ca aplicabile (Declarația de Aplicabilitate completă este menținută separat):</p>
+    ${byTheme('org')?`<p><b>Organizatorice:</b></p><ul>${byTheme('org')}</ul>`:''}
+    ${byTheme('ppl')?`<p><b>De personal:</b></p><ul>${byTheme('ppl')}</ul>`:''}
+    ${byTheme('phy')?`<p><b>Fizice:</b></p><ul>${byTheme('phy')}</ul>`:''}
+    ${byTheme('tec')?`<p><b>Tehnologice:</b></p><ul>${byTheme('tec')}</ul>`:''}
+
+    <h2>7. Managementul riscului</h2>
+    <p>Organizația aplică un proces de evaluare a riscului (calitativ și cantitativ) la intervale planificate și la apariția schimbărilor semnificative. Riscurile sunt tratate prin reducere, transfer, evitare sau acceptare, cu aprobarea proprietarilor de risc.</p>
+
+    <h2>8. Conformitate și revizuire</h2>
+    <p>Nerespectarea acestei politici poate atrage măsuri disciplinare. Politica este revizuită cel puțin anual sau la apariția unor schimbări majore, în cadrul analizei efectuate de management (clauza 9.3).</p>
+
+    <p style="margin-top:30px"><b>Aprobat de:</b> Conducerea ${o.name} &nbsp;&nbsp; <b>Data:</b> ${today}</p>
+  </div>`;
+}
+$('#pol-gen').onclick=()=>{$('#policy-out').innerHTML=genPolicy();toast('Politică generată ✓');};
+$('#pol-print').onclick=()=>{if(!$('#polDoc'))$('#policy-out').innerHTML=genPolicy();window.print();};
+
+let saveCb=null;
+function openModal(title,bodyHtml,cb){$('#m-title').textContent=title;$('#m-body').innerHTML=bodyHtml;saveCb=cb;$('#overlay').classList.add('on');}
+function closeModal(){$('#overlay').classList.remove('on');saveCb=null;}
+$('#m-close').onclick=closeModal;$('#m-cancel').onclick=closeModal;
+$('#m-save').onclick=()=>{if(saveCb){saveCb();}closeModal();};
+$('#overlay').addEventListener('click',e=>{if(e.target===$('#overlay'))closeModal();});
+
+$('#exportBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='ISMS_'+(S.org.name.replace(/\s+/g,'_'))+'.json';a.click();toast('Date exportate ✓');};
+$('#importBtn').onclick=()=>$('#fileIn').click();
+$('#fileIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{S=JSON.parse(r.result);if(!S.controls)S.controls={};deriveControls(S);save();renderAll();toast('Date importate ✓');}catch(x){alert('Fișier invalid.');}};r.readAsText(f);};
+$('#resetBtn').onclick=()=>{if(confirm('Resetați la datele exemplu? Toate modificările se pierd.')){Store.clear();S=seed();deriveControls(S);save();renderAll();toast('Date resetate ✓');}};
+
+function renderAll(){renderDash();renderOrg();renderAssets();renderThreats();renderRisk();renderControls();$('#policy-out').innerHTML=genPolicy();}
+renderAll();
+</script>
+</body>
+</html>
